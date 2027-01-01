@@ -846,12 +846,17 @@ export default function ProductsPage() {
     data: productsResponse,
     isLoading,
     isError,
+    isPlaceholderData,
     refetch,
-  } = trpc.products.getAll.useQuery({
-    search: searchTerm || undefined,
-    category: categoryFilter || undefined,
-    all: true,
-  })
+  } = trpc.products.getAll.useQuery(
+    {
+      search: searchTerm || undefined,
+      category: categoryFilter || undefined,
+      all: true,
+    },
+    // Keep the last list on screen while the next search loads, so the table does not blink on every letter.
+    { placeholderData: (prev) => prev },
+  )
   const { data: categories } = trpc.products.getCategories.useQuery()
   // Adding, editing, deleting and coding products are admin-only on the server: hide them from cashiers.
   const { data: myActions } = trpc.products.myActions.useQuery(undefined, { staleTime: 5 * 60 * 1000 })
@@ -1115,7 +1120,7 @@ export default function ProductsPage() {
                 variant="outline"
                 size="sm"
                 onClick={handleExport}
-                disabled={products.length === 0}
+                disabled={products.length === 0 || isPlaceholderData}
                 loading={exporting}
                 iconLeft={<FileSpreadsheet className="h-4 w-4" aria-hidden />}
               >
